@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "caddforge"
+version = "0.22.1"
+description = "The complete public CADDForge toolbox: core, scientific plugins, GUI, and documentation."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Manuel Sellner", email = "manuel.sellner@idorsia.com" },
+  { name = "Christoph Sager", email = "christoph.sager@idorsia.com" },
+]
+license = { text = "MIT" }
+dependencies = [
+  "caddforge-core==0.21.0",
+  "caddforge-datascience==0.4.0",
+  "caddforge-descriptors==0.10.1",
+  "caddforge-docs==0.2.1",
+  "caddforge-docking[gui]==0.6.1",
+  "caddforge-fep[gui]==0.6.0",
+  "caddforge-gui==0.5.0",
+  "caddforge-md[gui,minimize]==0.12.1",
+  "caddforge-ml[ui]==0.3.0",
+  "caddforge-qm==0.2.1",
+]
+
+[dependency-groups]
+dev = [
+  "build>=1.2",
+  "hatchling>=1.26",
+  "hatch-vcs>=0.5",
+  "packaging>=24",
+  "pytest>=8",
+  "twine>=7",
+  "tomli>=2; python_version < '3.11'",
+]
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+exclude = ["**/*"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/pyproject.toml", "/README.md", "/scripts", "/tests"]
