@@ -117,9 +117,10 @@ below. Do not use `--no-deps` to claim a complete installation passed.
 
 ## Public release gates
 
-Current component metadata is **not yet ready for public PyPI release**. QM and
-docking declare Git URL dependencies, which PyPI rejects. Every such dependency
-must have an index-installable replacement before publishing the affected plugin.
+The edited QM and docking sources now use the published maintained dependencies
+`caddforge-opencosmors==0.0.1` and `caddforge-unidock-tools==1.1.3`, respectively,
+replacing the previous Git URL requirements. These changes still need new
+component releases and updated bundle pins before public bundle publication.
 Scientific dependency availability and compatibility must pass a clean installation
 without private indexes. PyOCL is now available publicly as `pyocl-idor`; the
 edited QM, descriptors, and docking sources require `pyocl-idor>=0.8.3`, while
@@ -133,7 +134,7 @@ the project license text. Review bundled third-party files under their own terms
 python scripts/check_wheels.py /tmp/caddforge-candidates --complete --public
 ```
 
-This command fails until the declared direct URL blockers are resolved.
+This command checks the candidate wheels for public metadata and index-installable dependencies.
 The complete installation smoke test also rejects private packages
 and references to them in the installed dependency metadata.
 

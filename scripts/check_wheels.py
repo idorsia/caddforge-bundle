@@ -22,6 +22,7 @@ PUBLIC_COMPONENTS = {
     "caddforge-docking", "caddforge-fep", "caddforge-gui", "caddforge-md",
     "caddforge-ml", "caddforge-qm", "caddforge-docs",
 }
+MAINTAINED_DEPENDENCIES = {"caddforge-opencosmors", "caddforge-unidock-tools"}
 USER_EXTRAS = {
     "caddforge-docking": {"gui"}, "caddforge-fep": {"gui"},
     "caddforge-md": {"gui", "minimize"}, "caddforge-ml": {"ui"},
@@ -60,7 +61,7 @@ def check_wheels(directory: Path, *, public: bool = False, complete: bool = Fals
         requirements = [Requirement(item) for item in metadata.get_all("Requires-Dist", [])]
         for requirement in requirements:
             dep = canonicalize_name(requirement.name)
-            if dep.startswith("caddforge-") and dep not in PUBLIC_COMPONENTS:
+            if dep.startswith("caddforge-") and dep not in PUBLIC_COMPONENTS | MAINTAINED_DEPENDENCIES:
                 raise ValueError(f"Nonpublic dependency in {name}: {requirement}")
             if name != "caddforge" and dep == "caddforge":
                 raise ValueError(f"{name} depends on the bundle instead of core")
@@ -82,7 +83,8 @@ def check_wheels(directory: Path, *, public: bool = False, complete: bool = Fals
                 if set(req.extras) != USER_EXTRAS.get(canonicalize_name(req.name), set()):
                     raise ValueError(f"Incorrect user-facing extras: {req}")
         elif name == "caddforge-core":
-            if any(canonicalize_name(req.name) in PUBLIC_COMPONENTS for req in requirements):
+            if any(canonicalize_name(req.name) in PUBLIC_COMPONENTS | MAINTAINED_DEPENDENCIES
+                   for req in requirements):
                 raise ValueError("Core must not depend on scientific plugins, GUI, or docs")
             if not any(item.startswith("caddforge/") for item in names):
                 raise ValueError("Core must own the caddforge import package")

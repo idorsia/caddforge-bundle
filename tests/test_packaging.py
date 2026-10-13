@@ -86,11 +86,35 @@ def synthetic_wheel(
     return path
 
 
-@pytest.mark.parametrize("dependency", ["caddforge-idorsia>=0.5", "caddforge>=0.20"])
+@pytest.mark.parametrize("dependency", [
+    "caddforge-idorsia>=0.5", "caddforge>=0.20", "caddforge-unknown>=1",
+])
 def test_rejects_private_and_legacy_bundle_dependencies(tmp_path: Path, dependency: str) -> None:
     synthetic_wheel(tmp_path, "caddforge-qm", dependencies=("caddforge-core>=0.21.0", dependency))
     with pytest.raises(ValueError, match="Nonpublic dependency|depends on the bundle"):
         checks.check_wheels(tmp_path)
+
+
+@pytest.mark.parametrize("package, dependency", [
+    ("caddforge-qm", "caddforge-opencosmors==0.0.1"),
+    ("caddforge-docking", "caddforge-unidock-tools==1.1.3"),
+])
+def test_public_gate_accepts_maintained_dependencies(
+    tmp_path: Path, package: str, dependency: str,
+) -> None:
+    synthetic_wheel(tmp_path, package, dependencies=("caddforge-core>=0.21.0", dependency))
+    checks.check_wheels(tmp_path, public=True)
+
+
+@pytest.mark.parametrize("dependency", [
+    "caddforge-opencosmors==0.0.1", "caddforge-unidock-tools==1.1.3",
+])
+def test_core_cannot_depend_on_maintained_scientific_packages(
+    tmp_path: Path, dependency: str,
+) -> None:
+    synthetic_wheel(tmp_path, "caddforge-core", dependencies=(dependency,))
+    with pytest.raises(ValueError, match="Core must not depend on scientific"):
+        checks.check_wheels(tmp_path, public=True)
 
 
 def test_rejects_core_file_overlap(tmp_path: Path) -> None:
