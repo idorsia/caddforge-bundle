@@ -18,7 +18,9 @@ except ModuleNotFoundError:  # Python 3.10
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE_VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+BUNDLE_VERSION = PROJECT["version"]
+DOCS_REQUIREMENT = next(item for item in PROJECT["dependencies"] if item.startswith("caddforge-docs=="))
 spec = importlib.util.spec_from_file_location("check_wheels", ROOT / "scripts/check_wheels.py")
 checks = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checks)
@@ -43,11 +45,11 @@ def test_bundle_owns_no_imports_or_commands(bundle_wheel: Path) -> None:
 def test_bundle_includes_docs_without_authoring_extras(bundle_wheel: Path) -> None:
     metadata, _, _ = checks.read_wheel(bundle_wheel)
     requirements = metadata.get_all("Requires-Dist", [])
-    assert "caddforge-docs==0.2.1" in requirements
+    assert DOCS_REQUIREMENT in requirements
     assert not any("caddforge-idorsia" in item for item in requirements)
 
 
-@pytest.mark.parametrize("docs_requirement", ["", "caddforge-docs[docs]==0.2.1"])
+@pytest.mark.parametrize("docs_requirement", ["", DOCS_REQUIREMENT.replace("caddforge-docs", "caddforge-docs[docs]")])
 def test_rejects_missing_docs_or_authoring_extras(
     tmp_path: Path, bundle_wheel: Path, docs_requirement: str,
 ) -> None:
@@ -56,7 +58,7 @@ def test_rejects_missing_docs_or_authoring_extras(
             content = source.read(name)
             if name.endswith(".dist-info/METADATA"):
                 content = content.replace(
-                    b"Requires-Dist: caddforge-docs==0.2.1\n",
+                    f"Requires-Dist: {DOCS_REQUIREMENT}\n".encode(),
                     f"Requires-Dist: {docs_requirement}\n".encode() if docs_requirement else b"",
                 )
             target.writestr(name, content)

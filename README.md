@@ -45,7 +45,7 @@ Existing external scientific runtimes, licensed programs, GPU drivers, and Slurm
 infrastructure remain separate prerequisites; this package does not install a
 complete OpenFE/OpenFF/AmberTools environment. Install recommended conda-managed
 runtimes before pip packages. Initial full-bundle validation targets Linux on Python
-3.10 and 3.11; other environments are not yet advertised as fully supported.
+3.10 and 3.12; other environments are not yet advertised as fully supported.
 
 ## Migration from the old core distribution
 
@@ -138,18 +138,24 @@ This command checks the candidate wheels for public metadata and index-installab
 The complete installation smoke test also rejects private packages
 and references to them in the installed dependency metadata.
 
-GitHub Actions builds and checks the metapackage on pushes and pull requests.
-Manually dispatch `packages.yml` with `full_install: true` for clean Linux resolution,
-tool discovery, configuration templates, GUI assets, and installed documentation checks. Published releases
-always require that full installation job before publishing. Component repositories
-have equivalent build workflows; core also runs its regression suite.
+GitHub Actions builds one wheel/source archive pair, tests its packaging on Python
+3.10 and 3.12, and runs the ownership migration with an explicit checkout of the
+public core sources. This ownership fixture uses the pinned core version only
+as local test metadata; it does not publish that source build or require old tags.
+Manually dispatch `release.yml` with `full_install: true` for clean Linux resolution,
+tool discovery, configuration templates, GUI assets, and installed documentation
+checks. Pushed `v*` release tags always require that full installation job.
 
-Public publishing remains disabled unless the repository variable
-`PYPI_PUBLISH_ENABLED` is `true`. Before enabling it, verify ownership of the PyPI
-distribution names, confirm the new bundle version exceeds all legacy `caddforge` versions,
-complete the release gates above, and configure a PyPI Trusted Publisher for the
-repository, `packages.yml` workflow, and `pypi` GitHub environment. Publish core,
-then plugins/GUI/docs, then bundle. No credentials are embedded in the workflows.
+A pushed `v*` tag publishes the tested artifacts through PyPI Trusted Publishing.
+Branch pushes, pull requests, and manual runs never publish. Before pushing
+release tags, verify distribution ownership, choose a bundle version above
+existing `caddforge` releases, complete the release checks, and configure the
+Trusted Publisher for the repository, `release.yml` workflow, and `pypi`
+GitHub environment. No `PYPI_PUBLISH_ENABLED` variable is required. Release
+core first, then independent plugins and GUI, then docking/descriptors before
+MD, and data-science before docs. Publish the bundle after all pinned components.
+The bundle version is explicit in `pyproject.toml`; update it and its pins
+before creating the matching annotated tag. No credentials are embedded.
 
 ## Packaging references
 
