@@ -77,7 +77,7 @@ plugins installed; pip does not recursively remove dependencies.
 ## Release set and local validation
 
 The single source of truth for the component set is `project.dependencies` in
-`pyproject.toml`. Bundle `0.23.0` pins these tagged public releases:
+`pyproject.toml`. Bundle `0.23.1` pins these tagged public releases:
 
 | Component | Version | Enabled extras |
 | --- | --- | --- |
@@ -93,17 +93,25 @@ The single source of truth for the component set is `project.dependencies` in
 | QM | `0.3.0` | None |
 
 All ten component versions are published on public PyPI, checked on 2026-10-15.
-Source tag `v0.23.0` identifies this bundle release; package-index publication
+Source tag `v0.23.1` identifies this bundle release; package-index publication
 remains pending. Release publication requires metadata, ownership-migration,
 and complete-installation checks. The documentation's version matrix records
 source tags and package-index publication separately.
 
-Local validation on 2026-10-15 passed 32 packaging, release-metadata, and
-ownership-migration tests. Clean public-PyPI installations on Linux with Python
-3.10 and 3.12 passed `pip check` and discovered all 26 tools and three GUI
-extensions. Configuration templates, GUI assets, the installed documentation
+Patch `0.23.1` keeps the `0.23.0` component pins and addresses runner disk
+exhaustion during the Python 3.10 full-install job, which prevented publication
+of `0.23.0`. Full-install CI removes unused Android and .NET SDKs, disables pip
+caching with explicit `--no-cache-dir` flags, and reports disk usage even when
+installation fails. Dependencies and release validation gates remain unchanged.
+
+Local `0.23.1` validation on 2026-10-15 passed all 32 installed-wheel packaging,
+release-metadata, and ownership-migration tests on Python 3.10 and 3.12. The
+unchanged component set previously passed clean public-PyPI installation checks
+as bundle `0.23.0` on both Python versions: `pip check` and discovery of all 26
+tools and three GUI extensions. Configuration templates, GUI assets, the installed documentation
 viewer, and local workflow execution and result persistence passed. These checks
-do not run external scientific engines or download model weights.
+do not run external scientific engines or download model weights. The runner
+storage fix must still pass the required full-install jobs on GitHub.
 
 For sibling source checkouts, use a separate build environment:
 
@@ -132,7 +140,7 @@ the migration check fails rather than skipping if its wheel cannot be downloaded
 After installing the bundle into a clean environment, run:
 
 ```bash
-python -m pip --isolated install --index-url https://pypi.org/simple --find-links /tmp/caddforge-candidates 'caddforge==0.23.0'
+python -m pip --isolated install --index-url https://pypi.org/simple --find-links /tmp/caddforge-candidates 'caddforge==0.23.1'
 python -m pip check
 python scripts/check_install.py
 ```

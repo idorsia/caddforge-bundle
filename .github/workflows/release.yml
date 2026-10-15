@@ -92,6 +92,12 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Free unused runner disk space
+        run: |-
+          df -h
+          # These preinstalled SDKs are unused by this Linux/Python job.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet
+          df -h
       - uses: actions/setup-python@v7.0.0
         with:
           python-version: ${{ matrix.python }}
@@ -106,10 +112,15 @@ jobs:
           path: dist
       - name: Install complete bundle from the public index
         run: |-
-          python -m pip --isolated install --index-url https://pypi.org/simple --upgrade pip
-          python -m pip --isolated install --index-url https://pypi.org/simple dist/*.whl 'tomli; python_version < "3.11"'
+          python -m pip --isolated install --no-cache-dir --index-url https://pypi.org/simple --upgrade pip
+          python -m pip --isolated install --no-cache-dir --index-url https://pypi.org/simple dist/*.whl 'tomli; python_version < "3.11"'
           python -m pip check
           python scripts/check_install.py
+      - name: Report runner disk usage
+        if: always()
+        run: |-
+          df -h
+          df -i
   publish:
     name: Publish to PyPI
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
