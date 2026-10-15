@@ -4,7 +4,7 @@
 toolbox. It contains no Python modules or commands: `caddforge-core` owns the
 `caddforge` Python package and command line interface.
 
-The first public-repository bundle candidate is `0.23.0`, continuing the version
+The first public-repository bundle release is `0.23.0`, continuing the version
 sequence after the inherited `0.22.1` development baseline. The `0.x` series
 remains initial development: the public API and supported component set may change. Version `1.0.0` is reserved for a future
 stable API commitment. Bundle and component versions evolve independently.
@@ -77,7 +77,7 @@ plugins installed; pip does not recursively remove dependencies.
 ## Release set and local validation
 
 The single source of truth for the component set is `project.dependencies` in
-`pyproject.toml`. Bundle candidate `0.23.0` pins these tagged public releases:
+`pyproject.toml`. Bundle `0.23.0` pins these tagged public releases:
 
 | Component | Version | Enabled extras |
 | --- | --- | --- |
@@ -93,9 +93,10 @@ The single source of truth for the component set is `project.dependencies` in
 | QM | `0.3.0` | None |
 
 All ten component versions are published on public PyPI, checked on 2026-10-15.
-The bundle candidate is not yet tagged or published. Its release must pass
-metadata, ownership-migration, and complete-installation checks. The documentation's
-version matrix records source tags and package-index publication separately.
+Source tag `v0.23.0` identifies this bundle release; package-index publication
+remains pending. Release publication requires metadata, ownership-migration,
+and complete-installation checks. The documentation's version matrix records
+source tags and package-index publication separately.
 
 Local validation on 2026-10-15 passed 32 packaging, release-metadata, and
 ownership-migration tests. Clean public-PyPI installations on Linux with Python
