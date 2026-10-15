@@ -4,12 +4,12 @@
 toolbox. It contains no Python modules or commands: `caddforge-core` owns the
 `caddforge` Python package and command line interface.
 
-The first bundle release is `0.21.0`, continuing the former core distribution's
-version sequence. The `0.x` series remains initial development: the public API
-and supported component set may change. Version `1.0.0` is reserved for a future
+The first public-repository bundle candidate is `0.23.0`, continuing the version
+sequence after the inherited `0.22.1` development baseline. The `0.x` series
+remains initial development: the public API and supported component set may change. Version `1.0.0` is reserved for a future
 stable API commitment. Bundle and component versions evolve independently.
-Bundle `0.22.0` introduced the installed documentation viewer. These public
-sources start fresh Git histories; earlier development tags are not included.
+The bundle includes the installed documentation viewer. These public sources
+start fresh Git histories; earlier development tags are not included.
 
 ## Installation
 
@@ -76,13 +76,33 @@ plugins installed; pip does not recursively remove dependencies.
 
 ## Release set and local validation
 
-The single source of truth for the tested component set is `project.dependencies`
-in `pyproject.toml`. The copied bundle metadata retains baseline 0.22.1 and pins core 0.21.0, data science 0.4.0,
-descriptors 0.10.1, docking 0.6.1, FEP 0.6.0, GUI 0.5.0, MD 0.12.1, ML 0.3.0,
-QM 0.2.1, and docs 0.2.1 for local validation. The edited public sources have no
-release commits or tags yet. Assign new unused component versions, test updated
-pins, and assign a new bundle version before publication. The documentation's
-version matrix records the inherited baselines and pending public releases.
+The single source of truth for the component set is `project.dependencies` in
+`pyproject.toml`. Bundle candidate `0.23.0` pins these tagged public releases:
+
+| Component | Version | Enabled extras |
+| --- | --- | --- |
+| Core | `0.22.0` | None |
+| Data science | `0.5.0` | None |
+| Descriptors | `0.11.0` | None |
+| Docs | `0.3.0` | None |
+| Docking | `0.7.0` | `gui` |
+| FEP | `0.7.0` | `gui` |
+| GUI | `0.6.0` | None |
+| MD | `0.13.0` | `gui`, `minimize` |
+| ML | `0.4.0` | `ui` |
+| QM | `0.3.0` | None |
+
+All ten component versions are published on public PyPI, checked on 2026-10-15.
+The bundle candidate is not yet tagged or published. Its release must pass
+metadata, ownership-migration, and complete-installation checks. The documentation's
+version matrix records source tags and package-index publication separately.
+
+Local validation on 2026-10-15 passed 32 packaging, release-metadata, and
+ownership-migration tests. Clean public-PyPI installations on Linux with Python
+3.10 and 3.12 passed `pip check` and discovered all 26 tools and three GUI
+extensions. Configuration templates, GUI assets, the installed documentation
+viewer, and local workflow execution and result persistence passed. These checks
+do not run external scientific engines or download model weights.
 
 For sibling source checkouts, use a separate build environment:
 
@@ -99,34 +119,35 @@ python -m pytest -q
 produce local candidates at the declared pins. It does not create release tags or
 publish packages. Do not publish those local builds: release component artifacts
 must be built from their corresponding new public tags, reviewed, and tested.
-The current fresh repositories have no release tags; local version overrides are
-not for publication. The migration test uses a small synthetic legacy distribution to
-check pip file ownership and bundle uninstallation; it requires sibling core
+The public component tags now exist; use their published wheels when testing
+public-index installation. The migration test uses a small synthetic legacy
+distribution to check pip file ownership and bundle uninstallation; it requires sibling core
 sources but no Git history or historical tags.
 
 After installing the bundle into a clean environment, run:
 
 ```bash
-python -m pip --isolated install --index-url https://pypi.org/simple --find-links /tmp/caddforge-candidates 'caddforge==0.22.1'
+python -m pip --isolated install --index-url https://pypi.org/simple --find-links /tmp/caddforge-candidates 'caddforge==0.23.0'
 python -m pip check
 python scripts/check_install.py
 ```
 
-This installation may still require public dependency packaging work described
-below. Do not use `--no-deps` to claim a complete installation passed.
+For the bundle-only candidate, build with `python -m build` and install its wheel
+without `--find-links` so all components resolve from public PyPI. Do not use
+`--no-deps` to claim a complete installation passed.
 
 ## Public release gates
 
-The edited QM and docking sources now use the published maintained dependencies
+The pinned QM and docking releases use the published maintained dependencies
 `caddforge-opencosmors==0.0.1` and `caddforge-unidock-tools==1.1.3`, respectively,
-replacing the previous Git URL requirements. These changes still need new
-component releases and updated bundle pins before public bundle publication.
+replacing the previous Git URL requirements. The bundle pins the public component
+releases containing these changes.
 Scientific dependency availability and compatibility must pass a clean installation
 without private indexes. PyOCL is now available publicly as `pyocl-idor`; the
-edited QM, descriptors, and docking sources require `pyocl-idor>=0.8.3`, while
+pinned QM, descriptors, and docking releases require `pyocl-idor>=0.8.3`, while
 Python imports remain `pyocl`. Its runtime requires Java 21 or newer; the affected
-GitHub workflows provision Java 21. The inherited CADDForge component pins still
-need updating to new releases containing these dependency changes.
+GitHub workflows provision Java 21. Install Java 21 or newer before running tool
+discovery or scientific workflows; Python packages do not install the JVM.
 Package metadata declares MIT and each package includes
 the project license text. Review bundled third-party files under their own terms before release.
 

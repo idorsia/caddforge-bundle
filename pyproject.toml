@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "caddforge"
-version = "0.22.1"
+version = "0.23.0"
 description = "The complete public CADDForge toolbox: core, scientific plugins, GUI, and documentation."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -14,16 +14,16 @@ authors = [
 ]
 license = { text = "MIT" }
 dependencies = [
-  "caddforge-core==0.21.0",
-  "caddforge-datascience==0.4.0",
-  "caddforge-descriptors==0.10.1",
-  "caddforge-docs==0.2.1",
-  "caddforge-docking[gui]==0.6.1",
-  "caddforge-fep[gui]==0.6.0",
-  "caddforge-gui==0.5.0",
-  "caddforge-md[gui,minimize]==0.12.1",
-  "caddforge-ml[ui]==0.3.0",
-  "caddforge-qm==0.2.1",
+  "caddforge-core==0.22.0",
+  "caddforge-datascience==0.5.0",
+  "caddforge-descriptors==0.11.0",
+  "caddforge-docs==0.3.0",
+  "caddforge-docking[gui]==0.7.0",
+  "caddforge-fep[gui]==0.7.0",
+  "caddforge-gui==0.6.0",
+  "caddforge-md[gui,minimize]==0.13.0",
+  "caddforge-ml[ui]==0.4.0",
+  "caddforge-qm==0.3.0",
 ]
 
 [dependency-groups]
