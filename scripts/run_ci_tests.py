@@ -21,8 +21,7 @@ except ModuleNotFoundError:
 def main() -> None:
     """Keep checkout sources off the import path while preserving relative fixtures."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--core-source", type=Path, help="Core source for the bundle ownership test")
-    args = parser.parse_args()
+    parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
     profile = json.loads((root / "scripts/ci_tests.json").read_text())
@@ -37,21 +36,11 @@ def main() -> None:
             ".pytest_cache", ".hypothesis", "node_modules",
         ))
         if project["name"] == "caddforge":
-            if args.core_source is None:
-                raise ValueError("Bundle CI requires --core-source; migration must not be skipped")
-            core = workspace / "caddforge-core"
-            shutil.copytree(args.core_source, core, ignore=shutil.ignore_patterns(
-                ".git", ".venv", "dist", "build", "__pycache__", ".pytest_cache",
-            ))
-            version = next(item.split("==")[1] for item in project["dependencies"]
-                           if item.startswith("caddforge-core=="))
-            build_env = dict(env, SETUPTOOLS_SCM_PRETEND_VERSION=version)
-            output = workspace / "core-wheel"
-            subprocess.run([sys.executable, "-m", "build", "--wheel", "--no-isolation",
-                            "--outdir", str(output), str(core)], env=build_env, check=True)
-            wheel, = output.glob("*.whl")
+            core_requirement = next(item for item in project["dependencies"]
+                                    if item.startswith("caddforge-core=="))
             subprocess.run([sys.executable, "-m", "pip", "--isolated", "install",
-                            "--index-url", "https://pypi.org/simple", str(wheel)],
+                            "--index-url", "https://pypi.org/simple",
+                            "--only-binary", "caddforge-core", core_requirement],
                            env=env, check=True)
         # Verify the wheel's module can only come from the installed environment.
         modules = profile.get("modules", [])

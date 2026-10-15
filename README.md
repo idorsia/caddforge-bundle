@@ -112,7 +112,7 @@ python -m pip install -r ../caddforge-docs/requirements.txt
 python scripts/build_workspace.py --outdir /tmp/caddforge-candidates
 python scripts/check_wheels.py /tmp/caddforge-candidates --complete
 python -m twine check /tmp/caddforge-candidates/*
-python -m pytest -q
+python scripts/run_ci_tests.py
 ```
 
 `build_workspace.py` overrides VCS versions only in its build subprocesses to
@@ -120,9 +120,13 @@ produce local candidates at the declared pins. It does not create release tags o
 publish packages. Do not publish those local builds: release component artifacts
 must be built from their corresponding new public tags, reviewed, and tested.
 The public component tags now exist; use their published wheels when testing
-public-index installation. The migration test uses a small synthetic legacy
-distribution to check pip file ownership and bundle uninstallation; it requires sibling core
-sources but no Git history or historical tags.
+public-index installation. The migration test builds a small synthetic legacy
+distribution and the candidate bundle locally, then downloads the exact core
+wheel pinned in `pyproject.toml` from public PyPI. It checks pip file ownership,
+bundle uninstallation, CLI availability, and historical result loading without
+requiring another repository, Git history, or version overrides. The test runner
+installs that published core and its runtime dependencies before running the tests;
+the migration check fails rather than skipping if its wheel cannot be downloaded.
 
 After installing the bundle into a clean environment, run:
 
@@ -160,9 +164,9 @@ The complete installation smoke test also rejects private packages
 and references to them in the installed dependency metadata.
 
 GitHub Actions builds one wheel/source archive pair, tests its packaging on Python
-3.10 and 3.12, and runs the ownership migration with an explicit checkout of the
-public core sources. This ownership fixture uses the pinned core version only
-as local test metadata; it does not publish that source build or require old tags.
+3.10 and 3.12, and runs the ownership migration against the pinned core wheel
+from public PyPI. No cross-repository checkout or additional GitHub credentials
+are required. Publish the pinned core version before running this job.
 Manually dispatch `release.yml` with `full_install: true` for clean Linux resolution,
 tool discovery, configuration templates, GUI assets, and installed documentation
 checks. Pushed `v*` release tags always require that full installation job.
