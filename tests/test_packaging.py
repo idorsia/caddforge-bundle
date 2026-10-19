@@ -10,6 +10,7 @@ import sys
 from zipfile import ZipFile
 
 import pytest
+from packaging.requirements import Requirement
 
 try:
     import tomllib
@@ -47,6 +48,28 @@ def test_bundle_includes_docs_without_authoring_extras(bundle_wheel: Path) -> No
     requirements = metadata.get_all("Requires-Dist", [])
     assert DOCS_REQUIREMENT in requirements
     assert not any("caddforge-idorsia" in item for item in requirements)
+
+
+def test_rejects_missing_gamd_runtime_extra(tmp_path: Path, bundle_wheel: Path) -> None:
+    """A complete bundle must enforce GaMD's supported scientific runtime range."""
+    with ZipFile(bundle_wheel) as source, ZipFile(tmp_path / bundle_wheel.name, "w") as target:
+        for name in source.namelist():
+            content = source.read(name)
+            if name.endswith(".dist-info/METADATA"):
+                metadata, _, _ = checks.read_wheel(bundle_wheel)
+                original = next(item for item in metadata.get_all("Requires-Dist", [])
+                                if Requirement(item).name == "caddforge-md")
+                requirement = Requirement(original)
+                assert "gamd" in requirement.extras
+                remaining = ",".join(sorted(requirement.extras - {"gamd"}))
+                replacement = f"{requirement.name}[{remaining}]{requirement.specifier}"
+                content = content.replace(
+                    f"Requires-Dist: {original}\n".encode(),
+                    f"Requires-Dist: {replacement}\n".encode(),
+                )
+            target.writestr(name, content)
+    with pytest.raises(ValueError, match="Incorrect user-facing extras"):
+        checks.check_wheels(tmp_path)
 
 
 @pytest.mark.parametrize("docs_requirement", ["", DOCS_REQUIREMENT.replace("caddforge-docs", "caddforge-docs[docs]")])

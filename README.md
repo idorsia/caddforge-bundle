@@ -4,8 +4,9 @@
 toolbox. It contains no Python modules or commands: `caddforge-core` owns the
 `caddforge` Python package and command line interface.
 
-The first public-repository bundle release is `0.23.0`, continuing the version
-sequence after the inherited `0.22.1` development baseline. The `0.x` series
+The first public-repository bundle source tag was `v0.23.0`, followed by
+published bundle `0.23.1`, continuing the version sequence after the inherited
+`0.22.1` development baseline. The `0.x` series
 remains initial development: the public API and supported component set may change. Version `1.0.0` is reserved for a future
 stable API commitment. Bundle and component versions evolve independently.
 The bundle includes the installed documentation viewer. These public sources
@@ -13,7 +14,10 @@ start fresh Git histories; earlier development tags are not included.
 
 ## Installation
 
-Once the reviewed public releases are published, install the public toolbox with:
+This source prepares **0.24.0**. Bundle **0.23.1** was the latest verified PyPI
+release on 2026-10-19; the new core, MD and docs publications are being prepared
+separately. This command selects the latest available published bundle, which
+need not yet be `0.24.0`:
 
 ```bash
 python -m pip install caddforge
@@ -23,7 +27,7 @@ caddforge docs
 ```
 
 This includes the core, data science, descriptors, docking, FEP, GUI, MD, ML, QM, and docs
-distributions. GUI integrations, MD's `minimize` extra, and ML's `ui` extra are enabled
+distributions. GUI integrations, MD's `minimize` and `gamd` extras, and ML's `ui` extra are enabled
 by default. The docs package ships the built site and enables `caddforge docs` without
 documentation build tools or internet access. Test and documentation authoring extras
 are not installed. The private
@@ -77,41 +81,57 @@ plugins installed; pip does not recursively remove dependencies.
 ## Release set and local validation
 
 The single source of truth for the component set is `project.dependencies` in
-`pyproject.toml`. Bundle `0.23.1` pins these tagged public releases:
+`pyproject.toml`. Bundle **0.24.0** pins these source release versions:
 
 | Component | Version | Enabled extras |
 | --- | --- | --- |
-| Core | `0.22.0` | None |
+| Core | `0.23.0` | None |
 | Data science | `0.5.0` | None |
 | Descriptors | `0.11.0` | None |
-| Docs | `0.3.0` | None |
+| Docs | `0.3.1` | None |
 | Docking | `0.7.0` | `gui` |
 | FEP | `0.7.0` | `gui` |
 | GUI | `0.6.0` | None |
-| MD | `0.13.0` | `gui`, `minimize` |
+| MD | `0.14.0` | `gui`, `minimize`, `gamd` |
 | ML | `0.4.0` | `ui` |
 | QM | `0.3.0` | None |
 
-All ten component versions are published on public PyPI, checked on 2026-10-15.
-Source tag `v0.23.1` identifies this bundle release; package-index publication
-remains pending. Release publication requires metadata, ownership-migration,
-and complete-installation checks. The documentation's version matrix records
-source tags and package-index publication separately.
+Core `v0.23.0`, MD `v0.14.0` and docs `v0.3.1` identify the new component
+sources. Bundle `v0.24.0` is an annotated local source tag; it has not been
+pushed or published by this work. Component publication is separate from source
+tagging and must finish before public-index installation of this bundle succeeds.
+The other seven component pins and their extras retain the published versions
+checked on 2026-10-19. The documentation
+[version matrix](https://github.com/idorsia/caddforge-docs/blob/main/docs/plugins/version-matrix.md#next-release-targets)
+records source tags and verified publication independently.
 
-Patch `0.23.1` keeps the `0.23.0` component pins and addresses runner disk
-exhaustion during the Python 3.10 full-install job, which prevented publication
-of `0.23.0`. Full-install CI removes unused Android and .NET SDKs, disables pip
-caching with explicit `--no-cache-dir` flags, and reports disk usage even when
-installation fails. Dependencies and release validation gates remain unchanged.
+### Changes in 0.24.0
 
-Local `0.23.1` validation on 2026-10-15 passed all 32 installed-wheel packaging,
-release-metadata, and ownership-migration tests on Python 3.10 and 3.12. The
-unchanged component set previously passed clean public-PyPI installation checks
-as bundle `0.23.0` on both Python versions: `pip check` and discovery of all 26
-tools and three GUI extensions. Configuration templates, GUI assets, the installed documentation
-viewer, and local workflow execution and result persistence passed. These checks
-do not run external scientific engines or download model weights. The runner
-storage fix must still pass the required full-install jobs on GitHub.
+- Core `0.23.0` adds shared task graphs, durable execution attempts, resilient
+  publication and combined job monitoring.
+- MD `0.14.0` adds GaMD with a shared NPT pilot, independent replicas, fixed-bias
+  reweighting diagnostics, complete production exports and XTC as the default.
+  The new `gamd` extra enforces its supported OpenMM range alongside `gui` and
+  `minimize`; AmberTools and CUDA drivers remain external prerequisites.
+- Docs `0.3.1` describes the new protocol, APIs, configuration and scientific
+  qualifications. It remains a runtime viewer dependency without authoring extras.
+
+Packaging checks validate the metadata-only bundle and the required GaMD extra.
+Local validation on 2026-10-19 passed 32 packaging/release-metadata tests, the
+wheel ownership/public-metadata check, wheel/sdist version checks, and `pip check`
+with locally built tagged components. Public-index migration could not fetch
+core `0.23.0` in that environment. The reused scientific development environment
+also contained a separately installed private plugin, so the public-install
+smoke check correctly rejected it. These are not successful clean-public-install
+or public-index migration results.
+The public-index ownership-migration test and complete clean-install checks must
+pass against the actual published components before bundle publication. Local
+wheel or inherited-environment smoke checks do not establish public-index
+installability. Release CI retains these gates on Python 3.10 and 3.12.
+
+Earlier `0.23.1` packaging and full-install results apply only to its old
+component set. This release retains its runner disk-space cleanup, explicit
+`--no-cache-dir` flags and failure-time disk diagnostics.
 
 For sibling source checkouts, use a separate build environment:
 
@@ -140,7 +160,7 @@ the migration check fails rather than skipping if its wheel cannot be downloaded
 After installing the bundle into a clean environment, run:
 
 ```bash
-python -m pip --isolated install --index-url https://pypi.org/simple --find-links /tmp/caddforge-candidates 'caddforge==0.23.1'
+python -m pip --isolated install --index-url https://pypi.org/simple --find-links /tmp/caddforge-candidates 'caddforge==0.24.0'
 python -m pip check
 python scripts/check_install.py
 ```
