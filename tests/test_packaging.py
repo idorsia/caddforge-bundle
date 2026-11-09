@@ -155,6 +155,15 @@ def test_migrated_core_dependency_is_required(tmp_path: Path, dependency: str) -
         checks.check_wheels(tmp_path)
 
 
+@pytest.mark.parametrize("dependency", [
+    "caddforge-core>=0.21.0", "caddforge-core>=0.24.0", "caddforge-core~=0.24.0",
+])
+def test_newer_core_minimum_is_accepted(tmp_path: Path, dependency: str) -> None:
+    """Plugins may require APIs added after the initial ownership migration."""
+    synthetic_wheel(tmp_path, "caddforge-qm", dependencies=(dependency,))
+    checks.check_wheels(tmp_path, public=True)
+
+
 def test_public_gate_rejects_git_dependencies(tmp_path: Path) -> None:
     synthetic_wheel(tmp_path, "caddforge-qm", dependencies=("caddforge-core>=0.21.0", "example @ git+https://example.org/source.git"))
     with pytest.raises(ValueError, match="direct URL"):

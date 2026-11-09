@@ -15,6 +15,7 @@ from zipfile import ZipFile
 
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
+from packaging.version import Version
 
 
 PUBLIC_COMPONENTS = {
@@ -24,6 +25,7 @@ PUBLIC_COMPONENTS = {
 }
 MAINTAINED_DEPENDENCIES = {"caddforge-opencosmors", "caddforge-unidock-tools"}
 USER_EXTRAS = {
+    "caddforge-descriptors": {"gui"},
     "caddforge-docking": {"gui"}, "caddforge-fep": {"gui"},
     "caddforge-md": {"gui", "minimize", "gamd"}, "caddforge-ml": {"ui"},
 }
@@ -93,7 +95,12 @@ def check_wheels(directory: Path, *, public: bool = False, complete: bool = Fals
         elif not any(
             canonicalize_name(req.name) == "caddforge-core"
             and req.marker is None
-            and "0.21.0" in req.specifier
+            and any(
+                spec.operator in {">=", ">", "==", "~="}
+                and not spec.version.endswith(".*")
+                and Version(spec.version) >= Version("0.21.0")
+                for spec in req.specifier
+            )
             and "0.20.0" not in req.specifier
             for req in requirements
         ):

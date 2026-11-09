@@ -1,7 +1,7 @@
 """Build local migration candidates at the bundle's pinned component versions.
 
-These version overrides are for local validation, not publication. Release builds
-must obtain their versions from the corresponding repositories' release tags.
+These version overrides are for local validation, not publication. Explicitly versioned releases use their declared version unchanged. Publication
+builds validate that version against the corresponding annotated release tag.
 """
 
 from __future__ import annotations
