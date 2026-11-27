@@ -1,6 +1,6 @@
 # CADDForge Toolbox
 
-`caddforge==0.25.0` installs the complete public CADDForge toolbox. This is a
+`caddforge==0.26.0` installs the complete public CADDForge toolbox. This is a
 metadata-only distribution: `caddforge-core` owns the `caddforge` Python package
 and CLI. Component versions evolve independently, and the `0.x` series permits
 API changes before a future stable 1.0 release.
@@ -10,7 +10,7 @@ API changes before a future stable 1.0 release.
 Provision recommended conda-managed scientific runtimes first, then install:
 
 ```bash
-python -m pip install caddforge==0.25.0
+python -m pip install caddforge==0.26.0
 python -m pip check
 caddforge list-tools
 caddforge docs
@@ -34,40 +34,26 @@ The exact contract is `project.dependencies` in `pyproject.toml`.
 
 | Component | Version | Enabled extras |
 | --- | --- | --- |
-| Core | `0.24.0` | None |
-| GUI | `0.7.0` | None |
-| Descriptors | `0.12.0` | `gui` |
+| Core | `0.25.0` | None |
+| GUI | `0.8.0` | None |
+| Descriptors | `0.13.0` | `gui` |
 | Docking | `0.8.0` | `gui` |
 | MD | `0.15.0` | `gui`, `minimize`, `gamd` |
 | FEP | `0.8.0` | `gui` |
-| Docs | `0.4.0` | None |
+| Docs | `0.5.0` | None |
 | Data science | `0.5.0` | None |
 | ML | `0.4.0` | `ui` |
 | QM | `0.3.0` | None |
 
-### Changes in 0.25.0
+### Changes in 0.26.0 (release candidate)
 
-- Core 0.24.0 supplies shared workbench contracts, measured reporting, durable
-  recovery, preparation pipelines, verified publication and artifact retirement.
-- GUI 0.7.0 provides complete schema-driven setup, shared Local/Slurm compute,
-  retained drafts and job actions, exact molecular scenes, native settings,
-  trajectory/time-series/matrix diagnostics and paired alignment views.
-- Descriptors 0.12.0 adds PheSA workbench inputs, SMILES files, candidate progress
-  and exact candidate/reference pairs. Docking 0.8.0 adds shared pose manifests
-  and optional rigid-PDB receptor preparation.
-- MD 0.15.0 adds GaMD setup, analysis, calibration and checkpoint recovery,
-  reusable trajectory analysis, verified preparation records and corrected
-  continuous-coordinate OpenBPMD scoring with native CV agreement checks.
-- FEP 0.8.0 adds ABFE/RBFE workbench execution, reviewed protocol settings,
-  recorded diagnostics and capability-qualified OpenFE progress observation.
-- Docs 0.4.0 covers the same component set. Data science, ML and QM retain their
-  versions. Maintained scientific dependencies remain `caddforge-opencosmors==0.0.1`,
-  `caddforge-unidock-tools==1.1.3` and `pyocl-idor>=0.8.3` (import `pyocl`).
+- Core 0.25.0 adds opt-in distributed execution and cluster pipeline coordinators.
+- GUI 0.8.0 adds shared distribution and coordinator compute controls.
+- Descriptors 0.13.0 adds distributed PhESa with exact candidate/reference provenance.
+- Docs 0.5.0 documents the complete set. Other components retain published versions.
 
-Update controller and worker environments together and rebuild Slurm environment
-packs. Existing processes retain their original code. Corrected OpenBPMD runs
-require new outputs; old trajectories cannot establish native bias correctness.
-Scientific qualification and GPU checks are separate from packaging validation.
+These versions are prepared candidates. Release tags and PyPI publication are pending
+validation, approval and successful branch and tag workflows.
 
 ## Migration from the old core distribution
 
@@ -76,7 +62,7 @@ remove it before installing the metadata-only bundle and renamed core:
 
 ```bash
 python -m pip uninstall caddforge
-python -m pip install caddforge==0.25.0
+python -m pip install caddforge==0.26.0
 python -m pip check
 caddforge list-tools
 ```
@@ -130,8 +116,7 @@ the complete installation job.
 ## Release workflow
 
 Prepare all versions, dependency floors, documentation and pins before pushing.
-Release core 0.24.0 → GUI 0.7.0 → descriptors 0.12.0 → docking 0.8.0 → MD 0.15.0
-→ FEP 0.8.0 → docs 0.4.0 → bundle 0.25.0. For each repository, push `main` with
+Release core 0.25.0 → GUI 0.8.0 → descriptors 0.13.0 → docs 0.5.0 → bundle 0.26.0. For each repository, push `main` with
 `--no-follow-tags`, wait for branch CI on the reviewed commit, create its matching
 annotated tag on that commit, and push only that tag. Wait for publication before
 moving to the next repository. Tag creation requires no source edits. Preserve
