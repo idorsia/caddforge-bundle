@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -26,7 +27,7 @@ CORE_VERSION = CORE_REQUIREMENT.split("==")[1]
 
 
 def test_legacy_migration_and_bundle_uninstall(tmp_path: Path) -> None:
-    """Check the candidate bundle with the exact core wheel published on PyPI."""
+    """Check the candidate bundle with the exact core wheel it pins."""
     legacy = tmp_path / "legacy"
     package = legacy / "src" / "caddforge"
     package.mkdir(parents=True)
@@ -38,12 +39,17 @@ def test_legacy_migration_and_bundle_uninstall(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     wheels = tmp_path / "wheels"
-    subprocess.run(
-        [sys.executable, "-m", "pip", "--isolated", "download", "--index-url",
-         "https://pypi.org/simple", "--only-binary=:all:", "--no-deps",
-         "--dest", str(wheels), CORE_REQUIREMENT],
-        check=True, capture_output=True, text=True,
-    )
+    candidate = os.environ.get("CADD_FORGE_CANDIDATE_CORE_WHEEL")
+    if candidate:
+        wheels.mkdir()
+        shutil.copy2(candidate, wheels)
+    else:
+        subprocess.run(
+            [sys.executable, "-m", "pip", "--isolated", "download", "--index-url",
+             "https://pypi.org/simple", "--only-binary=:all:", "--no-deps",
+             "--dest", str(wheels), CORE_REQUIREMENT],
+            check=True, capture_output=True, text=True,
+        )
     core_wheel, = wheels.glob("caddforge_core-*.whl")
     for source in (legacy, ROOT):
         subprocess.run(
@@ -51,9 +57,7 @@ def test_legacy_migration_and_bundle_uninstall(tmp_path: Path) -> None:
             check=True, capture_output=True, text=True,
         )
     environment = tmp_path / "environment"
-    # Reuse third-party dependencies only for this file-ownership test. Complete
-    # dependency resolution is covered separately by the clean-install CI job.
-    venv.EnvBuilder(with_pip=True, system_site_packages=True).create(environment)
+    venv.EnvBuilder(with_pip=True, symlinks=True).create(environment)
     python = environment / "bin/python"
     cli = environment / "bin/caddforge"
     process_env = os.environ.copy()
@@ -71,7 +75,8 @@ def test_legacy_migration_and_bundle_uninstall(tmp_path: Path) -> None:
         "extra": {"software": {"packages": {"caddforge": "0.20.0"}}},
     }), encoding="utf-8")
     run("-m", "pip", "uninstall", "--yes", "caddforge")
-    run("-m", "pip", "install", "--no-index", "--no-deps", "--ignore-installed", str(core_wheel), str(wheels / f"caddforge-{BUNDLE_VERSION}-py3-none-any.whl"))
+    run("-m", "pip", "--isolated", "install", "--index-url", "https://pypi.org/simple", str(core_wheel))
+    run("-m", "pip", "install", "--no-index", "--no-deps", str(wheels / f"caddforge-{BUNDLE_VERSION}-py3-none-any.whl"))
     run("-c", f"from importlib.metadata import version; assert version('caddforge-core') == {CORE_VERSION!r}; assert version('caddforge') == {BUNDLE_VERSION!r}")
     run("-m", "pip", "uninstall", "--yes", "caddforge")
     run("-c", f"import caddforge, sys; from pathlib import Path; from importlib.metadata import version; assert Path(caddforge.__file__).is_relative_to(Path(sys.prefix)); assert version('caddforge-core') == {CORE_VERSION!r}; assert not hasattr(caddforge, 'LEGACY_FIXTURE')")

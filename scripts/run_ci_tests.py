@@ -38,9 +38,16 @@ def main() -> None:
         if project["name"] == "caddforge":
             core_requirement = next(item for item in project["dependencies"]
                                     if item.startswith("caddforge-core=="))
+            candidate = env.get("CADD_FORGE_CANDIDATE_CORE_WHEEL")
+            source_args = [str(Path(candidate).resolve())] if candidate else [
+                "--index-url", "https://pypi.org/simple", "--only-binary", "caddforge-core",
+                core_requirement,
+            ]
             subprocess.run([sys.executable, "-m", "pip", "--isolated", "install",
-                            "--index-url", "https://pypi.org/simple",
-                            "--only-binary", "caddforge-core", core_requirement],
+                            *source_args], env=env, check=True)
+            subprocess.run([sys.executable, "-c",
+                            "from importlib.metadata import version; "
+                            f"assert version('caddforge-core') == {core_requirement.split('==')[1]!r}"],
                            env=env, check=True)
         # Verify the wheel's module can only come from the installed environment.
         modules = profile.get("modules", [])

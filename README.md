@@ -1,6 +1,6 @@
 # CADDForge Toolbox
 
-`caddforge==0.26.0` installs the complete public CADDForge toolbox. This is a
+`caddforge==0.27.0` installs the complete public CADDForge toolbox. This is a
 metadata-only distribution: `caddforge-core` owns the `caddforge` Python package
 and CLI. Component versions evolve independently, and the `0.x` series permits
 API changes before a future stable 1.0 release.
@@ -10,14 +10,14 @@ API changes before a future stable 1.0 release.
 Provision recommended conda-managed scientific runtimes first, then install:
 
 ```bash
-python -m pip install caddforge==0.26.0
+python -m pip install caddforge==0.27.0
 python -m pip check
 caddforge list-tools
 caddforge docs
 ```
 
 The bundle enables descriptors, docking, FEP and MD GUI integrations, MD
-minimization and GaMD, ML UI dependencies and the built offline documentation
+minimization and GaMD, ANNalog and the ML UI and the built offline documentation
 viewer. It excludes authoring/test extras and the separately installed private
 plugin. External scientific engines, OpenFE/OpenFF/AmberTools environments,
 Java 21+, model weights, GPU drivers and Slurm remain separate prerequisites.
@@ -34,23 +34,24 @@ The exact contract is `project.dependencies` in `pyproject.toml`.
 
 | Component | Version | Enabled extras |
 | --- | --- | --- |
-| Core | `0.25.0` | None |
-| GUI | `0.8.0` | None |
-| Descriptors | `0.13.0` | `gui` |
+| Core | `0.26.1` | None |
+| GUI | `0.9.0` | None |
+| Descriptors | `0.14.0` | `gui` |
 | Docking | `0.8.0` | `gui` |
 | MD | `0.15.0` | `gui`, `minimize`, `gamd` |
-| FEP | `0.8.0` | `gui` |
-| Docs | `0.5.0` | None |
+| FEP | `0.9.0` | `gui` |
+| Docs | `0.6.0` | None |
 | Data science | `0.5.0` | None |
-| ML | `0.4.0` | `ui` |
+| ML | `0.5.0` | `annalog`, `ui` |
 | QM | `0.3.0` | None |
 
-### Changes in 0.26.0 (release candidate)
+### Changes in 0.27.0 (release candidate)
 
-- Core 0.25.0 adds opt-in distributed execution and cluster pipeline coordinators.
-- GUI 0.8.0 adds shared distribution and coordinator compute controls.
-- Descriptors 0.13.0 adds distributed PhESa with exact candidate/reference provenance.
-- Docs 0.5.0 documents the complete set. Other components retain published versions.
+- Core 0.26.1 and GUI 0.9.0 add deferred scientific submission and setup warnings. FEP 0.9.0 adds Hybrid RBFE.
+- Core waits for terminal workers to exit before pipeline recovery can retry or reuse their results.
+- Descriptors 0.14.0 adds Dimorphite-DL protonation-state enumeration and a per-record audit.
+- ML 0.5.0 adds ANNalog analogue generation, including the optional model runtime in this bundle.
+- Docs 0.6.0 covers both workflows. The other pins reuse published packages.
 
 These versions are prepared candidates. Release tags and PyPI publication are pending
 validation, approval and successful branch and tag workflows.
@@ -62,7 +63,7 @@ remove it before installing the metadata-only bundle and renamed core:
 
 ```bash
 python -m pip uninstall caddforge
-python -m pip install caddforge==0.26.0
+python -m pip install caddforge==0.27.0
 python -m pip check
 caddforge list-tools
 ```
@@ -116,7 +117,7 @@ the complete installation job.
 ## Release workflow
 
 Prepare all versions, dependency floors, documentation and pins before pushing.
-Release core 0.25.0 → GUI 0.8.0 → descriptors 0.13.0 → docs 0.5.0 → bundle 0.26.0. For each repository, push `main` with
+Release core before GUI and FEP. Release descriptors and ML before docs 0.6.0, and release bundle 0.27.0 last. For each repository, push `main` with
 `--no-follow-tags`, wait for branch CI on the reviewed commit, create its matching
 annotated tag on that commit, and push only that tag. Wait for publication before
 moving to the next repository. Tag creation requires no source edits. Preserve
