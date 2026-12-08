@@ -1,6 +1,6 @@
 # CADDForge Toolbox
 
-`caddforge==0.27.0` installs the complete public CADDForge toolbox. This is a
+`caddforge==0.28.0` installs the complete public CADDForge toolbox. This is a
 metadata-only distribution: `caddforge-core` owns the `caddforge` Python package
 and CLI. Component versions evolve independently, and the `0.x` series permits
 API changes before a future stable 1.0 release.
@@ -10,7 +10,7 @@ API changes before a future stable 1.0 release.
 Provision recommended conda-managed scientific runtimes first, then install:
 
 ```bash
-python -m pip install caddforge==0.27.0
+python -m pip install caddforge==0.28.0
 python -m pip check
 caddforge list-tools
 caddforge docs
@@ -35,26 +35,23 @@ The exact contract is `project.dependencies` in `pyproject.toml`.
 | Component | Version | Enabled extras |
 | --- | --- | --- |
 | Core | `0.26.1` | None |
-| GUI | `0.9.0` | None |
+| GUI | `0.10.0` | None |
 | Descriptors | `0.14.0` | `gui` |
 | Docking | `0.8.0` | `gui` |
 | MD | `0.15.0` | `gui`, `minimize`, `gamd` |
-| FEP | `0.9.0` | `gui` |
-| Docs | `0.6.0` | None |
+| FEP | `0.10.0` | `gui` |
+| Docs | `0.7.0` | None |
 | Data science | `0.5.0` | None |
 | ML | `0.5.0` | `annalog`, `ui` |
 | QM | `0.3.0` | None |
 
-### Changes in 0.27.0 (release candidate)
+### Changes in 0.28.0 (release candidate)
 
-- Core 0.26.1 and GUI 0.9.0 add deferred scientific submission and setup warnings. FEP 0.9.0 adds Hybrid RBFE.
-- Core waits for terminal workers to exit before pipeline recovery can retry or reuse their results.
-- Descriptors 0.14.0 adds Dimorphite-DL protonation-state enumeration and a per-record audit.
-- ML 0.5.0 adds ANNalog analogue generation, including the optional model runtime in this bundle.
-- Docs 0.6.0 covers both workflows. The other pins reuse published packages.
-
-These versions are prepared candidates. Release tags and PyPI publication are pending
-validation, approval and successful branch and tag workflows.
+- GUI 0.10.0 provides one interactive network canvas for RBFE setup and Results.
+- FEP 0.10.0 adds affinity-guided network planning, experimental comparison plots,
+  and a common checksum-verified network bundle format for Hybrid RBFE and SepTop.
+- Docs 0.7.0 covers the new RBFE workflows. The other component pins use existing
+  published versions.
 
 ## Migration from the old core distribution
 
@@ -63,7 +60,7 @@ remove it before installing the metadata-only bundle and renamed core:
 
 ```bash
 python -m pip uninstall caddforge
-python -m pip install caddforge==0.27.0
+python -m pip install caddforge==0.28.0
 python -m pip check
 caddforge list-tools
 ```
@@ -117,7 +114,7 @@ the complete installation job.
 ## Release workflow
 
 Prepare all versions, dependency floors, documentation and pins before pushing.
-Release core before GUI and FEP. Release descriptors and ML before docs 0.6.0, and release bundle 0.27.0 last. For each repository, push `main` with
+Release GUI before FEP, then docs 0.7.0 and bundle 0.28.0. For each repository, push `main` with
 `--no-follow-tags`, wait for branch CI on the reviewed commit, create its matching
 annotated tag on that commit, and push only that tag. Wait for publication before
 moving to the next repository. Tag creation requires no source edits. Preserve
