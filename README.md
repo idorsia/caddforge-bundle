@@ -1,6 +1,6 @@
 # CADDForge Toolbox
 
-`caddforge==0.28.0` installs the complete public CADDForge toolbox. This is a
+`caddforge==0.29.0` installs the complete public CADDForge toolbox. This is a
 metadata-only distribution: `caddforge-core` owns the `caddforge` Python package
 and CLI. Component versions evolve independently, and the `0.x` series permits
 API changes before a future stable 1.0 release.
@@ -10,7 +10,7 @@ API changes before a future stable 1.0 release.
 Provision recommended conda-managed scientific runtimes first, then install:
 
 ```bash
-python -m pip install caddforge==0.28.0
+python -m pip install caddforge==0.29.0
 python -m pip check
 caddforge list-tools
 caddforge docs
@@ -35,22 +35,22 @@ The exact contract is `project.dependencies` in `pyproject.toml`.
 | Component | Version | Enabled extras |
 | --- | --- | --- |
 | Core | `0.26.1` | None |
-| GUI | `0.10.0` | None |
+| GUI | `0.11.0` | None |
 | Descriptors | `0.14.0` | `gui` |
 | Docking | `0.8.0` | `gui` |
 | MD | `0.15.0` | `gui`, `minimize`, `gamd` |
-| FEP | `0.10.0` | `gui` |
-| Docs | `0.7.0` | None |
+| FEP | `0.11.0` | `gui` |
+| Docs | `0.8.0` | None |
 | Data science | `0.5.0` | None |
 | ML | `0.5.0` | `annalog`, `ui` |
 | QM | `0.3.0` | None |
 
-### Changes in 0.28.0 (release candidate)
+### Changes in 0.29.0 (release candidate)
 
-- GUI 0.10.0 provides one interactive network canvas for RBFE setup and Results.
-- FEP 0.10.0 adds affinity-guided network planning, experimental comparison plots,
-  and a common checksum-verified network bundle format for Hybrid RBFE and SepTop.
-- Docs 0.7.0 covers the new RBFE workflows. The other component pins use existing
+- GUI 0.11.0 adds accessible field help and collapsible advanced setup controls.
+- FEP 0.11.0 adds optional reference-analogue prioritization and a reference
+  comparison report for affinity-guided Hybrid RBFE.
+- Docs 0.8.0 explains the new controls and reports. The other pins retain their
   published versions.
 
 ## Migration from the old core distribution
@@ -60,7 +60,7 @@ remove it before installing the metadata-only bundle and renamed core:
 
 ```bash
 python -m pip uninstall caddforge
-python -m pip install caddforge==0.28.0
+python -m pip install caddforge==0.29.0
 python -m pip check
 caddforge list-tools
 ```
@@ -114,7 +114,7 @@ the complete installation job.
 ## Release workflow
 
 Prepare all versions, dependency floors, documentation and pins before pushing.
-Release GUI before FEP, then docs 0.7.0 and bundle 0.28.0. For each repository, push `main` with
+Release GUI before FEP, then docs 0.8.0 and bundle 0.29.0. For each repository, push `main` with
 `--no-follow-tags`, wait for branch CI on the reviewed commit, create its matching
 annotated tag on that commit, and push only that tag. Wait for publication before
 moving to the next repository. Tag creation requires no source edits. Preserve
