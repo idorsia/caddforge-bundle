@@ -1,6 +1,6 @@
 # CADDForge Toolbox
 
-`caddforge==0.30.0` installs the complete public CADDForge toolbox. This is a
+`caddforge==0.31.0` installs the complete public CADDForge toolbox. This is a
 metadata-only distribution: `caddforge-core` owns the `caddforge` Python package
 and CLI. Component versions evolve independently, and the `0.x` series permits
 API changes before a future stable 1.0 release.
@@ -10,7 +10,7 @@ API changes before a future stable 1.0 release.
 Provision recommended conda-managed scientific runtimes first, then install:
 
 ```bash
-python -m pip install caddforge==0.30.0
+python -m pip install caddforge==0.31.0
 python -m pip check
 caddforge list-tools
 caddforge docs
@@ -36,14 +36,18 @@ The exact contract is `project.dependencies` in `pyproject.toml`.
 | --- | --- | --- |
 | Core | `0.27.0` | None |
 | GUI | `0.12.0` | None |
-| Descriptors | `0.15.0` | `gui` |
+| Descriptors | `0.16.0` | `aimnet2`, `gui` |
 | Docking | `0.9.0` | `gui` |
 | MD | `0.16.0` | `gui`, `minimize`, `gamd` |
 | FEP | `0.12.0` | `gui` |
-| Docs | `0.9.0` | None |
+| Docs | `0.10.0` | None |
 | Data science | `0.6.0` | None |
 | ML | `0.6.0` | `annalog`, `ui` |
 | QM | `0.4.0` | None |
+
+### Changes in 0.31.0
+
+On Python 3.11+ the bundle includes AIMNet2-2025 for single points, conformer ranking and weighted PSA. Run `aimnet download aimnet2-2025` before using an offline worker.
 
 ### Changes in 0.30.0
 
@@ -60,7 +64,7 @@ remove it before installing the metadata-only bundle and renamed core:
 
 ```bash
 python -m pip uninstall caddforge
-python -m pip install caddforge==0.30.0
+python -m pip install caddforge==0.31.0
 python -m pip check
 caddforge list-tools
 ```
