@@ -25,7 +25,7 @@ PUBLIC_COMPONENTS = {
 }
 MAINTAINED_DEPENDENCIES = {"caddforge-opencosmors", "caddforge-unidock-tools"}
 USER_EXTRAS = {
-    "caddforge-descriptors": {"gui"},
+    "caddforge-descriptors": {"admet", "gui"},
     "caddforge-docking": {"gui"}, "caddforge-fep": {"gui"},
     "caddforge-md": {"gui", "minimize", "gamd"}, "caddforge-ml": {"annalog", "ui"},
 }
