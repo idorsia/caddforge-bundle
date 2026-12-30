@@ -34,7 +34,7 @@ The exact contract is `project.dependencies` in `pyproject.toml`.
 
 | Component | Version | Enabled extras |
 | --- | --- | --- |
-| Core | `0.28.0` | None |
+| Core | `0.28.1` | None |
 | GUI | `0.12.0` | None |
 | Descriptors | `0.15.0` | `gui` |
 | Docking | `0.9.0` | `gui` |
@@ -47,7 +47,7 @@ The exact contract is `project.dependencies` in `pyproject.toml`.
 
 ### Changes in 0.31.0
 
-Core 0.28.0 adds Host monitoring, scheduler submission and pipeline recovery.
+Core 0.28.1 adds Host monitoring, scheduler submission and pipeline recovery.
 MD 0.17.0 and FEP 0.13.0 expose molecular handoffs and ABFE diagnostics.
 Docs 0.10.0 includes the corresponding client and deployment guidance.
 
