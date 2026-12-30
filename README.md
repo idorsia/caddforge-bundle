@@ -170,3 +170,51 @@ python -m pip install --report install.json -c pins.txt caddforge-fep caddforge-
 python -m pip check
 python scripts/compatibility.py caddforge-fep > compatibility.json
 ```
+
+### Host lifecycle qualification (unreleased)
+
+Run the same external client in each clean environment before and after
+installing the candidate wheels. It uses the Python standard library and
+the Host 1.0 handshake. It records unsupported graph or scheduler capabilities
+as null and preserves individual setup and result blockers.
+
+```bash
+python -m pip check
+python scripts/host_probe.py > before.json
+python -m pip install --force-reinstall --no-deps /path/to/candidates/*.whl
+python -m pip check
+python scripts/host_probe.py > after.json
+```
+
+Use a directory containing only the coordinated Core, MD and FEP wheels.
+Keep the resolver report and wheel hashes alongside both probes. A local
+build can have the same metadata version as a public release. Never present
+an overlay as a published upgrade.
+
+| Linux x86_64, CPython 3.12.16 | Published baseline | Development overlay |
+| --- | --- | --- |
+| Selective | Core 0.27.0, MD 0.16.0 and FEP 0.12.0 without GUI | Host 1.0 discovery with grouped files, producer review, monitor, packs, Slurm and file graphs. ABFE setup requires Workbench. |
+| Complete | caddforge 0.30.0 | Same protocol additions with Workbench available. |
+
+Candidate sources are [Core #32](https://github.com/idorsia/caddforge-core/pull/32),
+[MD #21](https://github.com/idorsia/caddforge-md/pull/21) and
+[FEP #12](https://github.com/idorsia/caddforge-fep/pull/12).
+To replay the cross-package checks install pytest and run these selections
+from the parent of the three matching source checkouts. Use the installed
+wheels for all runtime imports.
+
+```bash
+python -m pytest -q \
+  caddforge-core/tests/test_host_scheduler.py::test_scheduler \
+  caddforge-core/tests/test_host_scheduler.py::test_failed_stage_and_queued_resume \
+  caddforge-md/tests/test_host_recorded.py::test_minimization_warning \
+  'caddforge-md/tests/test_host_recorded.py::test_production_clock[plain-md]' \
+  caddforge-fep/tests/test_host_uncertainty.py::test_host_abfe_replay
+```
+
+The scheduler uses temporary commands and a forwarding interpreter. The
+scientific fixtures exercise recorded outputs, including incomplete and failed
+estimates. Live scheduler execution, cache relocation on production workers,
+GPU sampling, other Python and platform combinations and a published package
+upgrade remain unverified. Keep release pins unchanged until coordinated
+release qualification. Track publication in [bundle #6](https://github.com/idorsia/caddforge-bundle/issues/6).

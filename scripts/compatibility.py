@@ -118,6 +118,7 @@ def host_report(installed: dict[str, Any]) -> dict[str, Any]:
             sys.executable,
             dict(os.environ, CADDFORGE_HOST_ROOT=str(Path(directory) / "host")),
         )
+        features = client.call("hello", protocol=[1, 0])["capabilities"]
         catalog = client.call("catalog")
         if catalog["diagnostics"] or catalog["protocol"][0] != 1:
             raise ValueError("Host discovery failed or protocol major changed")
@@ -152,6 +153,7 @@ def host_report(installed: dict[str, Any]) -> dict[str, Any]:
                 workbench=tool.get("workbench_provider"),
                 blockers=tool["blockers"],
                 descriptor_checked=tool["id"] in checked,
+                outputs=[port["result_path_key"] for port in tool["outputs"]],
             )
         verify_providers(installed, providers)
         if not declarations or not checked:
@@ -162,6 +164,10 @@ def host_report(installed: dict[str, Any]) -> dict[str, Any]:
                 "minimum_minor": 0,
                 "maximum_minor": catalog["protocol"][1],
             },
+            "capabilities": features,
+            "pipeline": client.call("pipeline.capabilities")
+            if "pipeline.v1" in features
+            else None,
             "tools": declarations,
             "engine_qualification": "unknown",
         }

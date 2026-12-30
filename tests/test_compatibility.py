@@ -95,3 +95,45 @@ def test_base_only_and_workbench_capabilities():
         setup[key] = [name]
         assert not compatibility.service_ready(tool)
         setup[key] = []
+
+
+@pytest.mark.parametrize("expanded", [False, True])
+def test_external_probe_negotiates_optional_operations(tmp_path, monkeypatch, expanded):
+    module = importlib.util.spec_from_file_location(
+        "host_probe", Path(__file__).resolve().parents[1] / "scripts/host_probe.py"
+    )
+    client = importlib.util.module_from_spec(module)
+    module.loader.exec_module(client)
+    features = ["catalog", "review", "submit", "lookup", "results"]
+    if expanded:
+        features.extend(["pipeline.v1", "slurm.v1"])
+    replies = {
+        "hello": {"capabilities": features},
+        "catalog": {
+            "diagnostics": [],
+            "tools": [
+                {
+                    "id": "md/plain-md",
+                    "blockers": {"setup": ["missing:workbench.v1"]},
+                    "outputs": [{"result_path_key": "host_simulation"}],
+                }
+            ],
+        },
+    }
+    if expanded:
+        replies.update(
+            {
+                "pipeline.capabilities": {"scatter": False},
+                "readiness": {"status": "blocked"},
+            }
+        )
+    monkeypatch.setattr(client, "call", lambda root, method, **params: replies[method])
+    report = client.probe(tmp_path)
+    assert report["scheduler"] == replies.get("readiness")
+    assert report["graph"] == replies.get("pipeline.capabilities")
+    assert report["tools"]["md/plain-md"]["outputs"] == ["host_simulation"]
+    assert report["tools"]["md/plain-md"]["blockers"]["setup"]
+    assert report["engines"] == "unverified"
+    replies["catalog"]["diagnostics"].append("failed discovery")
+    with pytest.raises(ValueError):
+        client.probe(tmp_path)
