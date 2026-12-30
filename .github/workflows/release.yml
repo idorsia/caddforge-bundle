@@ -78,7 +78,7 @@ jobs:
         run: python scripts/check_wheels.py dist --public
       - name: Check a compatible plugin upgrade with the unchanged Host client
         run: |-
-          python -m pip --isolated install --index-url https://pypi.org/simple caddforge-core==0.27.0
+          python -m pip --isolated install --index-url https://pypi.org/simple caddforge-core==0.28.0
           python scripts/upgrade_check.py
   selective:
     name: Selective install (${{ matrix.plugin }})
