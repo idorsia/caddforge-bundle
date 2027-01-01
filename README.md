@@ -28,6 +28,90 @@ Add `caddforge-docs` separately to enable `caddforge docs`. The docs viewer need
 no checkout, documentation build tools or internet connection. It supports
 `--host`, `--port` and `--no-browser`.
 
+## Selective release index v1 (unreleased)
+
+Future release tags attach one JSON file per tested installation to the
+[GitHub release](https://github.com/idorsia/caddforge-bundle/releases)
+after PyPI publication. Older tags may have no index. Branch and PR artifacts
+are test evidence only. The existing bundle and compatibility reports remain
+available independently.
+
+### Discover and verify an update
+
+1. Fetch all pages of `https://api.github.com/repos/idorsia/caddforge-bundle/releases`
+   over authenticated HTTPS. Ignore drafts and prereleases. Consider stable
+   `v<release>` tags in descending PEP 440 order. Resolve each Git tag through
+   the repository API to its commit, peeling annotated tags. Look for
+   `index-v1-ubuntu-24.04-x86_64-cpython-3.12-<selection>.json` in that release's
+   uploaded assets. Require a unique match and a GitHub asset `digest` of
+   `sha256:<64 lowercase hex digits>`. Reject missing or conflicting evidence.
+2. Trust the fixed repository, its release maintainers and GitHub's API over
+   TLS. Compare the downloaded bytes with that independent digest before parsing.
+   This does not protect against repository or GitHub compromise. Persist the
+   verified digest and commit per tag and asset outside the download cache.
+   Reject replacement bytes for an accepted identity. Enforce a minimum release
+   from the client and its highest accepted version for the selection. Never
+   silently downgrade on failure. Retain previous verified locks, archives and
+   environments for explicit rollback and active jobs. Offline verification
+   requires the previously trusted record and cannot discover revocations.
+3. Check `schema` 1, `release`, `revision`, `target`, `selection` and the inclusive
+   `host` major and minor range against the client. The only qualified target is
+   Ubuntu 24.04 x86_64 with CPython 3.12. The `python` field records the tested
+   patch. Check the exact `lock.caddforge-core.version` against client policy.
+   Pick the newest compatible release. Fail closed on malformed documents,
+   integrity errors or unsupported profiles. Never union independently resolved locks.
+
+Selections are `datascience`, `descriptors`, `docking`, `fep`, `md`, `ml`, `qm`,
+`docking-md-fep` and `md-openmm`. The last selects the OpenMM engine profile
+with MD extras `minimize` and `gamd`. Base selections have a null `engine_profile`.
+Dependencies may themselves require engine packages. For example, FEP may
+pull in OpenMM through PDBFixer. `requested` lists stable distribution IDs.
+The `lock` maps normalized distribution names to exact versions, public PyPI
+archive URLs and SHA-256 hashes. Scientific plugins also have a friendly
+`title` and `requires` listing direct default CADDForge component dependencies.
+Core, GUI and transitive plugins are automatic. MD pulls in Descriptors and Docking.
+
+### Offline replay
+
+CI resolves with pip ignoring installed packages under the bundle constraints,
+verifies all downloads and replays each lock with index access disabled.
+It checks installed versions, `pip check` and representative Host descriptors.
+`qualification: installed` and `engine_qualification: unknown` leave execution
+readiness to the target. Check external tools such as GNINA, OpenFE, Java,
+driver and accelerator availability separately.
+
+For [Neistra #377](https://github.com/ManuelSe/Neistra/issues/377), this is
+a Python layer over a managed interpreter. Its adapter must provision the base
+and support local builds before activation. The legacy Conda/wheel manifest
+cannot consume this format directly. Provision pip and a C/C++ toolchain with
+Python headers. Some inputs including ParmEd and PLUMED are source archives.
+The lock fixes their inputs and Python build tools. Native builds depend on
+the system toolchain and need not produce byte-identical wheels. Run builds
+without credentials, with network disabled and in a disposable environment.
+
+Use the trusted client copy of `scripts/release_index.py` with `packaging`
+installed. After `verify` succeeds, mirror each lock URL to its original
+basename in a dedicated empty directory. Transfer that directory, index and
+separately trusted coordinates to the offline host. The example uses Host 1.0
+and a fresh target venv with only pip. Supply the verified values from above
+and the local client policy, with the digest stripped of its prefix.
+
+```bash
+set -e
+python scripts/release_index.py "$index" "$archives" --sha256 "$digest" \
+  --release "$release" --revision "$commit" --selection "$selection" \
+  --target ubuntu-24.04-x86_64-cpython-3.12 --floor "$minimum" --core "$core"
+python3.12 -m venv runtime
+for file in build install; do
+  runtime/bin/python -m pip --isolated install --no-cache-dir --no-index \
+    --find-links "$archives" --no-build-isolation --require-hashes -r "$archives/$file.txt"
+done
+runtime/bin/python -m pip check
+```
+
+Recheck the installed Host and requested operations before switching environments.
+Keep local activation, permissions and job continuity in the client.
+
 ## Component set
 
 The exact contract is `project.dependencies` in `pyproject.toml`.

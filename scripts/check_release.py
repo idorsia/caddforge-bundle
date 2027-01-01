@@ -68,7 +68,7 @@ def check_release(root: Path, tag: str | None = None) -> Version:
         released = Version(tag[1:])
         if released.local is not None or released.is_devrelease:
             raise ValueError("Release tags must use a public, non-development version")
-        if released != version:
+        if released != version or tag != f"v{project['version']}":
             raise ValueError(f"Tag {tag} does not match built version {version}")
     print(f"Validated {project['name']} {version}" + (f" for {tag}" if tag else ""))
     return version

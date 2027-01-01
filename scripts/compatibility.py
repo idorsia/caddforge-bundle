@@ -78,6 +78,13 @@ def verify_providers(installed: dict[str, Any], providers: set[str]) -> None:
 
 def selective_components(profile: str, pins: dict[str, Requirement]) -> set[str]:
     """Follow default runtime dependencies for the chosen plugin and Workbench."""
+    if profile == "docking-md-fep":
+        return set().union(
+            *(
+                selective_components("caddforge-" + key, pins)
+                for key in ("docking", "md", "fep")
+            )
+        )
     if profile not in pins or profile in INFRASTRUCTURE:
         raise ValueError("Unknown scientific profile")
     selected = {profile, "caddforge-core", "caddforge-gui"}
@@ -165,9 +172,11 @@ def host_report(installed: dict[str, Any]) -> dict[str, Any]:
                 "maximum_minor": catalog["protocol"][1],
             },
             "capabilities": features,
-            "pipeline": client.call("pipeline.capabilities")
-            if "pipeline.v1" in features
-            else None,
+            "pipeline": (
+                client.call("pipeline.capabilities")
+                if "pipeline.v1" in features
+                else None
+            ),
             "tools": declarations,
             "engine_qualification": "unknown",
         }
