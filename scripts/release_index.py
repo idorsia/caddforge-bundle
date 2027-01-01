@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 from typing import Any
 
+from packaging.tags import compatible_tags, cpython_tags
 from packaging.utils import parse_sdist_filename, parse_wheel_filename
 from packaging.version import Version
 
@@ -30,6 +31,27 @@ BUILD = ("packaging", "setuptools", "wheel", "cython")
 Record = dict[str, Any]
 
 
+# Ubuntu 24.04 uses glibc 2.39. Generate target tags independently of
+# the interpreter running the discovery client.
+_PLATFORMS = [
+    "linux_x86_64",
+    "manylinux1_x86_64",
+    "manylinux2010_x86_64",
+    "manylinux2014_x86_64",
+    *(f"manylinux_2_{minor}_x86_64" for minor in range(5, 40)),
+]
+_TARGET_TAGS = set(cpython_tags((3, 12), ["cp312"], _PLATFORMS))
+_TARGET_TAGS.update(compatible_tags((3, 12), "cp312", _PLATFORMS))
+
+
+def unique_object(pairs: list[tuple[str, Any]]) -> Record:
+    """Reject ambiguous fields at every level of the index."""
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate index field")
+    return result
+
+
 def digest(path: Path) -> str:
     """Hash large archives without buffering the whole file."""
     result = hashlib.sha256()
@@ -47,8 +69,12 @@ def archive_name(name: str, item: Record) -> str:
     ):
         raise ValueError("Unexpected archive location")
     filename = url.split("/")[-1]
-    parse = parse_wheel_filename if filename.endswith(".whl") else parse_sdist_filename
-    identity, version, *_ = parse(filename)
+    if filename.endswith(".whl"):
+        identity, version, _, tags = parse_wheel_filename(filename)
+        if tags.isdisjoint(_TARGET_TAGS):
+            raise ValueError("Incompatible wheel tags")
+    else:
+        identity, version = parse_sdist_filename(filename)
     if (
         identity != name
         or str(version) != item["version"]
@@ -74,11 +100,16 @@ def verify(
     """Check trusted release coordinates and client policy before using the lock."""
     if hashlib.sha256(raw).hexdigest() != sha256:
         raise ValueError("Index digest mismatch")
-    data = json.loads(raw)
+    data = json.loads(raw, object_pairs_hook=unique_object)
     protocol = data["host"]
     lock = data["lock"]
     if (
-        data["schema"] != 1
+        type(data["schema"]) is not int
+        or data["schema"] != 1
+        or any(
+            type(protocol[key]) is not int or protocol[key] < 0
+            for key in ("major", "minimum_minor", "maximum_minor")
+        )
         or data["release"] != release
         or Version(release) < Version(floor)
         or Version(release).is_prerelease
@@ -115,7 +146,12 @@ def verify(
     for name, item in lock.items():
         filename = archive_name(name, item)
         if name.startswith("caddforge-") and name.removeprefix("caddforge-") in NAMES:
-            if not item["title"] or not set(item["requires"]) <= lock.keys():
+            if (
+                not isinstance(item["title"], str)
+                or not item["title"].strip()
+                or not isinstance(item["requires"], list)
+                or not set(item["requires"]) <= lock.keys()
+            ):
                 raise ValueError("Incomplete plugin dependencies")
         if name in BUILD and not filename.endswith(".whl"):
             raise ValueError("Bootstrap must use wheels")

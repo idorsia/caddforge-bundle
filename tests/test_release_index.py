@@ -128,3 +128,34 @@ def test_tamper_and_invalid_metadata(scripts: Any, tmp_path: Path) -> None:
     del data["lock"]["caddforge-docking"]
     with pytest.raises(ValueError, match="dependencies"):
         consume(index, data)
+
+
+def test_malformed_trusted_index(scripts: Any, tmp_path: Path) -> None:
+    """A matching release digest cannot make malformed producer output usable."""
+    _, index = scripts
+    data = fixture(scripts, tmp_path, "fep")
+    with pytest.raises(ValueError):
+        consume(index, dict(data, schema=True))
+    with pytest.raises(ValueError):
+        consume(index, dict(data, host=dict(data["host"], major=True)))
+    raw = b'{"schema":666,' + json.dumps(data).encode()[1:]
+    with pytest.raises(ValueError, match="Duplicate"):
+        index.verify(
+            raw,
+            sha256=hashlib.sha256(raw).hexdigest(),
+            release="2.0",
+            revision="a" * 40,
+            selection="fep",
+            target=index.TARGET,
+            floor="2.0",
+            core="1.0",
+            host=(1, 0),
+        )
+    core = data["lock"]["caddforge-core"]
+    url = core["url"]
+    for tag in ("cp310-cp310-win_amd64", "cp312-cp312-manylinux_2_40_x86_64"):
+        core["url"] = url.replace("py3-none-any", tag)
+        with pytest.raises(ValueError, match="wheel tags"):
+            consume(index, data)
+    core["url"] = url.replace("py3-none-any", "cp310-abi3-manylinux2014_x86_64")
+    consume(index, data)

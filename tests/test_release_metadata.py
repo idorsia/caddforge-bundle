@@ -49,7 +49,7 @@ def test_matching_tag_and_archives(tmp_path: Path) -> None:
     assert str(release.check_release(tmp_path, "v0.2.1")) == "0.2.1"
 
 
-@pytest.mark.parametrize("tag", ["v0.2.2", "0.2.1", "v0.2.1.dev1", "v0.2.1+local"])
+@pytest.mark.parametrize("tag", ["v0.2.1.0", "v0.2.2", "0.2.1", "v0.2.1.dev1", "v0.2.1+local"])
 def test_invalid_tag_is_rejected(tmp_path: Path, tag: str) -> None:
     distributions(tmp_path)
     with pytest.raises(ValueError):
