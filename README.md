@@ -1,6 +1,6 @@
 # CADDForge Toolbox
 
-`caddforge==0.31.0` installs the complete public CADDForge toolbox. This is a
+`caddforge==0.32.0` installs the complete public CADDForge toolbox. This is a
 metadata-only distribution: `caddforge-core` owns the `caddforge` Python package
 and CLI. Component versions evolve independently, and the `0.x` series permits
 API changes before a future stable 1.0 release.
@@ -10,7 +10,7 @@ API changes before a future stable 1.0 release.
 Provision recommended conda-managed scientific runtimes first, then install:
 
 ```bash
-python -m pip install caddforge==0.31.0
+python -m pip install caddforge==0.32.0
 python -m pip check
 caddforge list-tools
 caddforge docs
@@ -28,9 +28,9 @@ Add `caddforge-docs` separately to enable `caddforge docs`. The docs viewer need
 no checkout, documentation build tools or internet connection. It supports
 `--host`, `--port` and `--no-browser`.
 
-## Selective release index v1 (unreleased)
+## Selective release index v1
 
-Future release tags attach one JSON file per tested installation to the
+Starting with 0.32.0, release tags attach one JSON file per tested installation to the
 [GitHub release](https://github.com/idorsia/caddforge-bundle/releases)
 after PyPI publication. Older tags may have no index. Branch and PR artifacts
 are test evidence only. The existing bundle and compatibility reports remain
@@ -124,10 +124,17 @@ The exact contract is `project.dependencies` in `pyproject.toml`.
 | Docking | `0.9.0` | `gui` |
 | MD | `0.17.0` | `gui`, `minimize`, `gamd` |
 | FEP | `0.13.0` | `gui` |
-| Docs | `0.10.0` | None |
+| Docs | `0.11.0` | None |
 | Data science | `0.6.0` | None |
 | ML | `0.6.0` | `annalog`, `ui` |
 | QM | `0.4.0` | None |
+
+### Changes in 0.32.0
+
+The [selective release index](#selective-release-index-v1) adds verified
+installation locks for seven individual plugins, combined Docking/MD/FEP and
+MD with the OpenMM profile. Docs 0.11.0 explains how to select and verify a
+lock. All other component pins and extras are unchanged.
 
 ### Changes in 0.31.0
 
@@ -150,7 +157,7 @@ remove it before installing the metadata-only bundle and renamed core:
 
 ```bash
 python -m pip uninstall caddforge
-python -m pip install caddforge==0.31.0
+python -m pip install caddforge==0.32.0
 python -m pip check
 caddforge list-tools
 ```
